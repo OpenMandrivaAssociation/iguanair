@@ -11,7 +11,7 @@
 Summary:	IguanaWorks USB IR Transceiver driver
 Name:		iguanair
 Version:	1.1.0
-Release:	10
+Release:	11
 License:	GPLv2 and LGPLv2.1
 Group:		System/Kernel and hardware
 Url:		https://iguanaworks.net/projects/IguanaIR/
@@ -30,7 +30,6 @@ Patch0:		changeset_2710.patch
 # Fedora only
 #Patch6:         0006-udev-invoke-systemd-support-not-sysV-init-file.patch
 
-BuildRequires:	swig
 BuildRequires:	cmake
 BuildRequires:	pkgconfig(libusb-1.0)
 BuildRequires:	pkgconfig(libusb)
@@ -48,22 +47,6 @@ and is fully compatible with LIRC under Linux. Unlike serial
 devices, the USB transceiver does not require a kernel module, and
 multiple transceivers can be in use at the same time. Each
 transceiver can transmit on up to 4 independent channels.
-
-%package -n python2-iguanair
-Summary:	Python bindings for iguanaIR
-Group:		Development/Python
-BuildRequires:	python2-devel
-
-%description -n python2-iguanair
-Python bindings for IguanaWorks USB IR Transceiver.
-
-%package reflasher
-Summary:	Reflasher for iguanaIR devices
-Group:		System/Kernel and hardware
-Requires:	python2-iguanair
-
-%description reflasher
-Firmware reflasher for IguanaWorks USB IR Transceiver.
 
 %package -n %{libname}
 Summary:	Shared library for iguanaIR devices
@@ -88,6 +71,8 @@ applications which will use libiguanair.
 %setup -qn %{Name}-%{version}
 %autopatch -p1
 cp %{SOURCE3} README.omv
+# The bindings and reflasher are Python 2.7 only.
+sed -i 's/find_package(SWIG)/# find_package(SWIG)/; s/find_package(PythonLibs)/# find_package(PythonLibs)/' CMakeLists.txt
 
 %build
 %cmake -DLIBDIR="%{_libdir}"
@@ -104,9 +89,7 @@ mv  %{buildroot}/etc/default/iguanaIR \
     %{buildroot}%{_sysconfdir}/sysconfig
 
 # Fix up some stray file permissions issues
-chmod -x %{buildroot}%{python2_sitearch}/*.py \
-         %{buildroot}%{_includedir}/%{Name}.h \
-         %{buildroot}%{_datadir}/%{Name}-reflasher/hex/*
+chmod -x %{buildroot}%{_includedir}/%{Name}.h
 
 # Remove the installed initfile and install the systemd support instead.
 rm -rf %{buildroot}%{_sysconfdir}/init.d/
@@ -153,13 +136,6 @@ fi
 %config(noreplace) %{_sysconfdir}/tmpfiles.d/%{name}.conf
 %attr(755, iguanair, iguanair) /run/%{name}
 %attr(775, iguanair, iguanair) %{_localstatedir}/log/%{Name}
-
-%files -n python2-iguanair
-%{python2_sitearch}/*
-
-%files reflasher
-%{_datadir}/%{Name}-reflasher/
-%{_bindir}/%{Name}-reflasher
 
 %files -n %{libname}
 %{_libdir}/libiguanaIR.so.%{major}*
