@@ -106,8 +106,10 @@ d   /run/%{name}    0755    iguanair   iguanair
 EOF
 install -m755 -d %{buildroot}/run/%{name}
 
-%pre
-%_pre_useradd iguanair / /sbin/nologin
+install -d %{buildroot}%{_sysusersdir}
+cat > %{buildroot}%{_sysusersdir}/%{name}.conf <<EOF
+u iguanair - - / /usr/sbin/nologin
+EOF
 
 %post
 %_post_service %{name}
@@ -118,9 +120,6 @@ fi
 
 %preun
 %_preun_service %{name}
-
-%postun
-%_postun_userdel iguanair
 
 %files
 %doc AUTHORS LICENSE LICENSE-LGPL WHY
@@ -135,6 +134,7 @@ fi
 /lib/udev/rules.d/80-%{Name}.rules
 %config(noreplace) %{_sysconfdir}/sysconfig/%{Name}
 %config(noreplace) %{_sysconfdir}/tmpfiles.d/%{name}.conf
+%{_sysusersdir}/%{name}.conf
 %attr(755, iguanair, iguanair) /run/%{name}
 %attr(775, iguanair, iguanair) %{_localstatedir}/log/%{Name}
 
